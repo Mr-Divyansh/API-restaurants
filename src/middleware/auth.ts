@@ -1,6 +1,5 @@
 import type { NextFunction, Request, Response } from 'express';
 import { and, eq } from 'drizzle-orm';
-import { adminAuth } from '../lib/firebase-admin.ts';
 import { db } from '../db/index.ts';
 import { ensureDatabaseSeeded, isDevelopmentTestingMode } from '../db/seed.ts';
 import { restaurantMembers, restaurants, roles, users } from '../db/schema.ts';
@@ -102,6 +101,9 @@ export async function requireRestaurantAuth(
       }
 
       try {
+        // Load Firebase Admin only for Google-token requests. Its optional JWKS/Jose
+        // dependency chain is not needed for username/password session authentication.
+        const { adminAuth } = await import('../lib/firebase-admin.ts');
         const decoded = await adminAuth.verifyIdToken(idToken);
         const email = decoded.email || `${decoded.uid}@firebase.local`;
         const fullName = decoded.name || email.split('@')[0] || 'Restaurant User';
