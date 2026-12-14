@@ -75,8 +75,9 @@ import type {
 const PORT = Number(process.env['PORT'] || 3000);
 const HOST = process.env['HOST'] || '0.0.0.0';
 
+export const app = express();
+
 async function startServer() {
-  const app = express();
   app.set('trust proxy', 1);
   app.use(express.json({ limit: '1mb' }));
   app.use(cookieParser());
@@ -1113,9 +1114,9 @@ async function startServer() {
   );
 
   const server = http.createServer(app);
-  wsHub.attach(server);
+  if (process.env['VERCEL'] !== '1') wsHub.attach(server);
 
-  const isProd = process.env['NODE_ENV'] === 'production';
+  const isProd = process.env['VERCEL'] === '1' || process.env['NODE_ENV'] === 'production';
   if (!isProd) {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
@@ -1148,12 +1149,12 @@ async function startServer() {
     });
   }
 
-  server.listen(PORT, HOST, () => {
-    console.log(`API Restaurant server running at http://${HOST}:${PORT}`);
-  });
+  // Vercel invokes the Express app as a serverless function; only local Node runs listen().
+  if (process.env['VERCEL'] !== '1') {
+    server.listen(PORT, HOST, () => {
+      console.log(`API Restaurant server running at http://${HOST}:${PORT}`);
+    });
+  }
 }
 
-startServer().catch((err) => {
-  console.error('Failed to start server:', err);
-  process.exit(1);
-});
+export const serverReady = startServer();

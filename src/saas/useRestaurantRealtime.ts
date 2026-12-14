@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { getOptionalFirebaseIdToken } from '../lib/firebase';
 
 export function playAlertChime(): void {
   try {
@@ -43,83 +42,28 @@ export function useRestaurantRealtime(params: {
     soundRef.current = soundEnabled;
   }, [soundEnabled]);
 
+  // Vercel Functions are request-based and cannot keep a WebSocket server alive.
+  // Poll the authenticated snapshot endpoint instead of opening a reconnecting /ws socket.
   useEffect(() => {
     if (!enabled || !restaurantId) {
       setConnected(false);
       return;
     }
 
-    let ws: WebSocket | null = null;
-    let reconnectTimer: number | null = null;
     let disposed = false;
-    let attempt = 0;
-
-    const connect = async () => {
-      if (disposed) return;
-      const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-      const url = new URL(`${proto}//${window.location.host}/ws`);
-      url.searchParams.set('restaurantId', restaurantId);
-
-      try {
-        const token = await getOptionalFirebaseIdToken();
-        if (token) {
-          url.searchParams.set('token', token);
-        }
-      } catch {
-        // Session cookie is sent automatically on same-origin WebSocket upgrade
-      }
-
-      if (disposed) return;
-      ws = new WebSocket(url.toString());
-
-      ws.onopen = () => {
-        attempt = 0;
-        setConnected(true);
-        // Reconcile state on reconnect
-        onSyncRef.current();
-      };
-
-      ws.onmessage = (event) => {
-        try {
-          const parsed = JSON.parse(event.data);
-          if (parsed?.type && parsed.type !== 'ws:connected') {
-            if (
-              soundRef.current &&
-              ['order:created', 'order:updated', 'service_request:created'].includes(
-                parsed.type,
-              )
-            ) {
-              playAlertChime();
-            }
-            onSyncRef.current();
-          }
-        } catch {
-          // Ignore malformed frame
-        }
-      };
-
-      ws.onclose = () => {
-        setConnected(false);
-        if (!disposed) {
-          const delay = Math.min(10000, 1000 * Math.pow(1.6, attempt));
-          attempt += 1;
-          reconnectTimer = window.setTimeout(connect, delay);
-        }
-      };
-
-      ws.onerror = () => {
-        ws?.close();
-      };
+    const sync = () => {
+      if (disposed || document.visibilityState === 'hidden') return;
+      onSyncRef.current();
+      setConnected(true);
     };
 
-    connect();
+    sync();
+    const timer = window.setInterval(sync, 15000);
 
     return () => {
       disposed = true;
-      if (reconnectTimer !== null) {
-        window.clearTimeout(reconnectTimer);
-      }
-      ws?.close();
+      window.clearInterval(timer);
+      setConnected(false);
     };
   }, [restaurantId, enabled]);
 
