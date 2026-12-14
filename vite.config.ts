@@ -4,6 +4,8 @@ import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
 
+const rootDir = import.meta.dirname;
+
 export default defineConfig(() => {
   return {
     plugins: [
@@ -19,11 +21,11 @@ export default defineConfig(() => {
           if (error) {
             return;
           }
-          const distDir = path.resolve(__dirname, 'dist');
+          const distDir = path.resolve(rootDir, 'dist');
           const imageFolders = ['src/assets', 'src/images'];
           if (fs.existsSync(distDir)) {
             for (const folder of imageFolders) {
-              const source = path.resolve(__dirname, folder);
+              const source = path.resolve(rootDir, folder);
               const destination = path.resolve(distDir, folder);
               if (fs.existsSync(source)) {
                 fs.cpSync(source, destination, {recursive: true, force: true});
@@ -35,19 +37,19 @@ export default defineConfig(() => {
     ],
     resolve: {
       alias: {
-        '@': path.resolve(__dirname, '.'),
+        '@': path.resolve(rootDir, '.'),
       },
     },
     build: {
       rollupOptions: {
         input: {
-          main: path.resolve(__dirname, 'index.html'),
-          about: path.resolve(__dirname, 'about.html'),
-          product: path.resolve(__dirname, 'product.html'),
-          features: path.resolve(__dirname, 'features.html'),
-          pricing: path.resolve(__dirname, 'pricing.html'),
-          contact: path.resolve(__dirname, 'contact.html'),
-          booking: path.resolve(__dirname, 'booking.html'),
+          main: path.resolve(rootDir, 'index.html'),
+          about: path.resolve(rootDir, 'about.html'),
+          product: path.resolve(rootDir, 'product.html'),
+          features: path.resolve(rootDir, 'features.html'),
+          pricing: path.resolve(rootDir, 'pricing.html'),
+          contact: path.resolve(rootDir, 'contact.html'),
+          booking: path.resolve(rootDir, 'booking.html'),
         },
       },
     },
