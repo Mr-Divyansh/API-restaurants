@@ -1,0 +1,55 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg-page: #FAF7F0;
+  --bg-surface: #FFFFFF;
+  --bg-secondary: #F1F4EF;
+  --text-primary: #172322;
+  --text-secondary: #66736E;
+  --brand-primary: #0F4C45;
+  --brand-accent: #E8893A;
+  --brand-accent-text: #C26114;
+  --border-subtle: #DDE4DE;
+}
+
+.dark {
+  --bg-page: #0D1716;
+  --bg-surface: #142220;
+  --bg-secondary: #1B2D2A;
+  --text-primary: #F4F3EC;
+  --text-secondary: #AFBDB6;
+  --brand-primary: #83CBB8;
+  --brand-accent: #FFB45E;
+  --brand-accent-text: #FFB45E;
+  --border-subtle: #2A403B;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+h1, h2, h3, h4, .font-display {
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.font-sans-body {
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Smooth focus outline */
+:focus-visible {
+  outline: 2px solid var(--brand-accent);
+  outline-offset: 2px;
+}

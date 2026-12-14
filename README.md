@@ -1,64 +1,20 @@
-# API Restaurant
+<div align="center">
+<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
+</div>
 
-**A multi-restaurant SaaS platform for restaurant ordering and operations.**  
-**Parent team:** API Devs  
-**Project status:** Planning and preparation  
-**Implementation progress:** 0% (as last confirmed on 14 December 2026)
+# Run and deploy your AI Studio app
 
-API Restaurant is intended to help restaurants manage digital menus, QR-based ordering, kitchen workflows, billing, tables, inventory and operational reporting through one connected platform.
+This contains everything you need to run your app locally.
 
-> **Important project truth:** This repository documentation describes the planned product. It does not mean the application, backend, database, integrations or production infrastructure have been implemented.
+View your app in AI Studio: https://ai.studio/apps/acccff88-0f21-4871-aec4-1b2167f5201a
 
-## Documentation map
+## Run Locally
 
-| File | Purpose |
-|---|---|
-| `PRD.md` | Product requirements and scope |
-| `PROJECT_STATUS.md` | Confirmed status, decisions and open questions |
-| `ROADMAP.md` | Suggested development phases |
-| `CONTRIBUTING.md` | Team workflow and documentation rules |
-| `CHANGELOG.md` | Project change history |
-| `docs/product/PERSONAS.md` | Target users and needs |
-| `docs/product/USER_FLOWS.md` | Main product workflows |
-| `docs/product/FEATURES.md` | Feature catalogue and priorities |
-| `docs/product/MVP_SCOPE.md` | Proposed initial release scope |
-| `docs/design/BRAND_GUIDELINES.md` | Brand direction and palette |
-| `docs/design/HOMEPAGE_SPEC.md` | Public homepage requirements |
-| `docs/technical/ARCHITECTURE.md` | Proposed system architecture |
-| `docs/technical/DATABASE_DESIGN.md` | Initial data model considerations |
-| `docs/technical/API_GUIDELINES.md` | Backend API conventions |
-| `docs/technical/SECURITY.md` | Security requirements |
-| `docs/technical/TESTING.md` | Testing strategy |
-| `docs/technical/DEPLOYMENT.md` | Deployment planning checklist |
-| `docs/business/BUSINESS_MODEL.md` | SaaS model and sales process |
-| `docs/business/OPEN_SOURCE_EVALUATION.md` | Candidate repository review checklist |
-| `docs/operations/RELEASE_CHECKLIST.md` | Release readiness checklist |
+**Prerequisites:**  Node.js
 
-## Current product interfaces
 
-1. **Customer Website:** restaurant-specific digital menu, QR ordering and customer requests.
-2. **Chef Dashboard:** incoming orders and kitchen workflow.
-3. **Restaurant Owner Dashboard:** sales overview, reports and business insights.
-4. **Restaurant Management Panel:** tables, inventory, staff requests, offers and operations.
-5. **API Restaurant Super Admin:** platform-level restaurant, subscription and SaaS administration.
-
-## Current development principles
-
-- Multi-tenant data isolation is a core requirement.
-- Do not treat proposed technologies as selected until the team records an explicit decision.
-- Do not treat a discussed feature as completed.
-- Prefer secure, maintainable and affordable solutions.
-- Evaluate open-source licenses and security before reuse.
-- Keep the public marketing website separate from the restaurant application experience.
-
-## Getting started
-
-This documentation pack can be added to the root of a future source-code repository.
-
-1. Extract this folder.
-2. Open it in VS Code.
-3. Review `PROJECT_STATUS.md` and `PRD.md`.
-4. Update open questions only after the team makes decisions.
-5. When implementation begins, add the chosen stack, setup commands, environment variables and deployment instructions to the relevant technical documents.
-
-No application run command is provided because the technology stack has not yet been selected.
+1. Install dependencies:
+   `npm install`
+2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
+3. Run the app:
+   `npm run dev`

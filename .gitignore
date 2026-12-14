@@ -1,24 +1,8 @@
-# Environment secrets
-.env
-.env.*
-!.env.example
-
-# Dependencies
 node_modules/
-.pnpm-store/
-
-# Build output
-dist/
 build/
-.next/
-out/
-
-# Logs
-*.log
-logs/
-
-# OS / editor
+dist/
+coverage/
 .DS_Store
-Thumbs.db
-.vscode/*
-!.vscode/extensions.json
+*.log
+.env*
+!.env.example
