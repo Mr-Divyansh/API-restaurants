@@ -6,7 +6,13 @@
     }
   ],
   "functions": {
-    "api/[...path].ts": {
+    "api/health.ts": {
+      "maxDuration": 30
+    },
+    "api/restaurants.ts": {
+      "maxDuration": 30
+    },
+    "api/[path]/[...rest].ts": {
       "maxDuration": 30
     }
   }

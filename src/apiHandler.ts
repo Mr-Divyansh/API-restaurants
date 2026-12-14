@@ -2,8 +2,6 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { Request, Response } from 'express';
 import { app, serverReady } from '../server.ts';
 
-// Vercel's catch-all function forwards every /api/* request to the existing
-// Express routes. The app is initialized once per warm serverless instance.
 export default async function handler(
   req: IncomingMessage,
   res: ServerResponse,
