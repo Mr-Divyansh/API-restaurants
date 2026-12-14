@@ -162,6 +162,58 @@ async function runSeed(): Promise<void> {
     restaurant = inserted[0];
   }
 
+  // 3. Optional first-owner bootstrap for production deployments.
+  // Credentials are supplied only through server-side Vercel environment variables.
+  const bootstrapUsername = process.env['BOOTSTRAP_ADMIN_USERNAME']?.trim();
+  const bootstrapPassword = process.env['BOOTSTRAP_ADMIN_PASSWORD'];
+  if (
+    bootstrapUsername &&
+    bootstrapPassword &&
+    bootstrapUsername.length >= 3 &&
+    bootstrapPassword.length >= 12
+  ) {
+    const existingBootstrapUser = await db
+      .select()
+      .from(users)
+      .where(eq(users.username, bootstrapUsername))
+      .limit(1);
+
+    let bootstrapUser = existingBootstrapUser[0];
+    if (!bootstrapUser) {
+      const passwordHash = await hashPassword(bootstrapPassword);
+      const inserted = await db
+        .insert(users)
+        .values({
+          username: bootstrapUsername,
+          email: `${bootstrapUsername}@owner.apirestaurant.local`,
+          fullName: 'Restaurant Owner',
+          passwordHash,
+          isActive: true,
+          isTestingAccount: false,
+        })
+        .onConflictDoNothing()
+        .returning();
+      bootstrapUser = inserted[0];
+    }
+
+    // Never overwrite an existing user's password or promote a testing account.
+    if (bootstrapUser && !bootstrapUser.isTestingAccount && bootstrapUser.isActive) {
+      const adminRoleId = roleIdByCode.get('ADMIN')!;
+      await db
+        .insert(restaurantMembers)
+        .values({
+          restaurantId: restaurant.id,
+          userId: bootstrapUser.id,
+          roleId: adminRoleId,
+          roleCode: 'ADMIN',
+          staffCode: 'OWN-BOOTSTRAP',
+          shift: 'Full Day',
+          isActive: true,
+        })
+        .onConflictDoNothing();
+    }
+  }
+
   // 3. Seed dev-only testing admin account ONLY outside production
   if (isDevelopmentTestingMode()) {
     const adminUsername = process.env['DEV_TEST_ADMIN_USERNAME']?.trim() || 'admin123';
