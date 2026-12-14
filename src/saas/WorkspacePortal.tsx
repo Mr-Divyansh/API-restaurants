@@ -1,4 +1,4 @@
-import { MouseEvent, useCallback, useEffect, useState } from 'react';
+import { MouseEvent, useCallback, useEffect, useRef, useState } from 'react';
 import {
   Bell,
   Loader2,
@@ -54,16 +54,20 @@ export function WorkspacePortal({
   const [accessError, setAccessError] = useState<string | null>(null);
   const [localSoundMuted, setLocalSoundMuted] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
+  const loadRequestRef = useRef(0);
 
   const loadSnapshot = useCallback(
     async (silent = false) => {
+      const requestId = ++loadRequestRef.current;
       if (!silent) setLoading(true);
       setAccessError(null);
       try {
         const data = await fetchDashboardSnapshot(restaurantId, !silent);
+        if (requestId !== loadRequestRef.current) return;
         setSnapshot(data);
         setSessionExpiredMessage(null);
       } catch (err) {
+        if (requestId !== loadRequestRef.current) return;
         if (err instanceof ApiError && err.status === 401) {
           setSnapshot(null);
         } else if (err instanceof ApiError && err.status === 403) {
@@ -71,7 +75,7 @@ export function WorkspacePortal({
           setAccessError(err.message);
         }
       } finally {
-        if (!silent) setLoading(false);
+        if (!silent && requestId === loadRequestRef.current) setLoading(false);
       }
     },
     [restaurantId],
@@ -138,15 +142,19 @@ export function WorkspacePortal({
         theme={theme}
         onToggleTheme={onToggleTheme}
         sessionExpiredMessage={accessError || sessionExpiredMessage}
-        onLoginSuccess={(user) => {
+        onLoginSuccess={(user, loginSnapshot) => {
+          loadRequestRef.current += 1;
           setSessionExpiredMessage(null);
           setAccessError(null);
+          if (loginSnapshot) {
+            setSnapshot(loginSnapshot);
+          }
           const targetSlug =
             dashboardSlug && canAccessDashboard(user.role, dashboardSlug)
               ? dashboardSlug
               : roleToDashboardSlug(user.role);
           onNavigate(buildSaasPath(user.restaurantPublicId, targetSlug));
-          loadSnapshot(false);
+          if (!loginSnapshot) loadSnapshot(false);
         }}
         onSwitchRestaurant={(newRestId) => {
           onNavigate(buildSaasPath(newRestId, null));

@@ -21,14 +21,14 @@ import {
   requestPasswordReset,
   type RestaurantPublicMeta,
 } from '../apiClient';
-import type { AuthSessionUser } from '../../types/saas';
+import type { AuthSessionUser, DashboardSnapshot } from '../../types/saas';
 
 interface LoginViewProps {
   restaurantId: string;
   theme: ThemeMode;
   onToggleTheme: () => void;
   sessionExpiredMessage?: string | null;
-  onLoginSuccess: (user: AuthSessionUser) => void;
+  onLoginSuccess: (user: AuthSessionUser, snapshot?: DashboardSnapshot) => void;
   onSwitchRestaurant: (newRestaurantId: string) => void;
   onNavigateMarketing: (href: string, e?: MouseEvent<HTMLAnchorElement>) => void;
 }
@@ -130,7 +130,7 @@ export function LoginView({
         // Ignore storage errors
       }
 
-      onLoginSuccess(res.user);
+      onLoginSuccess(res.user, res.snapshot);
     } catch (err) {
       setErrorMessage(
         err instanceof Error ? err.message : 'Invalid credentials. Please try again.',
