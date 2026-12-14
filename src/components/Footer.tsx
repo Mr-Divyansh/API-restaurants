@@ -89,6 +89,15 @@ export function Footer({onNavigate, onOpenLegal}: FooterProps) {
                   Book a Demo
                 </a>
               </li>
+              <li>
+                <a
+                  href="/restaurant/K7X9P2A"
+                  onClick={(e) => onNavigate('/restaurant/K7X9P2A', e)}
+                  className="font-medium text-[#0F4C45] hover:text-[#E8893A] dark:text-[#83CBB8] dark:hover:text-[#FFB45E] transition-colors"
+                >
+                  Staff Portal
+                </a>
+              </li>
             </ul>
           </div>
 

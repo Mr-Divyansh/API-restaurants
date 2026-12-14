@@ -9,11 +9,14 @@ import {FeaturesPage} from './pages/FeaturesPage';
 import {HomePage} from './pages/HomePage';
 import {PricingPage} from './pages/PricingPage';
 import {ProductPage} from './pages/ProductPage';
+import {WorkspacePortal} from './saas/WorkspacePortal';
 import {
   AppRouteId,
   getRouteConfig,
   parseHrefDestination,
   resolveRouteFromPath,
+  resolveSaasRoute,
+  SaasRouteMatch,
 } from './utils/routes';
 import {
   applyThemeToDocument,
@@ -23,6 +26,9 @@ import {
 
 export default function App() {
   const [theme, setTheme] = useState<ThemeMode>(() => getInitialTheme());
+  const [saasRoute, setSaasRoute] = useState<SaasRouteMatch | null>(() =>
+    typeof window !== 'undefined' ? resolveSaasRoute(window.location.pathname) : null,
+  );
   const [activeRoute, setActiveRoute] = useState<AppRouteId>(() =>
     resolveRouteFromPath(
       typeof window !== 'undefined' ? window.location.pathname : '/',
@@ -34,8 +40,16 @@ export default function App() {
     applyThemeToDocument(theme);
   }, [theme]);
 
-  // Sync page title & meta tags whenever activeRoute changes
+  // Sync page title & meta tags whenever activeRoute or saasRoute changes
   useEffect(() => {
+    if (saasRoute) {
+      const roleTitle = saasRoute.dashboard
+        ? `${saasRoute.dashboard.charAt(0).toUpperCase() + saasRoute.dashboard.slice(1)} Dashboard`
+        : 'Staff Portal';
+      document.title = `${roleTitle} (${saasRoute.restaurantId}) | API Restaurant`;
+      return;
+    }
+
     const routeConfig = getRouteConfig(activeRoute);
     document.title = routeConfig.title;
 
@@ -52,7 +66,7 @@ export default function App() {
         el.setAttribute('content', content);
       }
     }
-  }, [activeRoute]);
+  }, [activeRoute, saasRoute]);
 
   const scrollAfterCommit = useCallback((hash: string) => {
     window.requestAnimationFrame(() => {
@@ -76,6 +90,8 @@ export default function App() {
     }
 
     const handlePopState = () => {
+      const nextSaas = resolveSaasRoute(window.location.pathname);
+      setSaasRoute(nextSaas);
       const nextRoute = resolveRouteFromPath(window.location.pathname);
       setActiveRoute(nextRoute);
       scrollAfterCommit(window.location.hash);
@@ -101,13 +117,15 @@ export default function App() {
 
       event?.preventDefault();
       const {pathname, hash} = parseHrefDestination(href);
+      const nextSaas = resolveSaasRoute(pathname);
       const targetRoute = resolveRouteFromPath(pathname);
       const nextUrl = `${pathname}${hash}`;
 
       if (window.location.pathname + window.location.hash !== nextUrl) {
-        window.history.pushState({route: targetRoute}, '', nextUrl);
+        window.history.pushState({route: targetRoute, saas: nextSaas}, '', nextUrl);
       }
 
+      setSaasRoute(nextSaas);
       setActiveRoute(targetRoute);
       scrollAfterCommit(hash);
     },
@@ -117,6 +135,18 @@ export default function App() {
   const handleToggleTheme = () => {
     setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
   };
+
+  if (saasRoute) {
+    return (
+      <WorkspacePortal
+        restaurantId={saasRoute.restaurantId}
+        dashboardSlug={saasRoute.dashboard}
+        theme={theme}
+        onToggleTheme={handleToggleTheme}
+        onNavigate={handleNavigate}
+      />
+    );
+  }
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FAF7F0] text-[#172322] dark:bg-[#0D1716] dark:text-[#F4F3EC] transition-colors duration-200">

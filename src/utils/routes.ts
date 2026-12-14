@@ -118,3 +118,36 @@ export function parseHrefDestination(href: string): {
     hash: hashPart ? `#${hashPart}` : '',
   };
 }
+
+export type SaasDashboardSlug =
+  | 'admin'
+  | 'receptionist'
+  | 'kitchen'
+  | 'waiter'
+  | 'cleaning';
+
+export interface SaasRouteMatch {
+  restaurantId: string;
+  dashboard: SaasDashboardSlug | null;
+}
+
+export function resolveSaasRoute(pathname: string): SaasRouteMatch | null {
+  const cleaned = pathname.replace(/\/+$/, '');
+  const match = cleaned.match(
+    /^\/restaurant\/([a-zA-Z0-9-]+)(?:\/(admin|receptionist|kitchen|waiter|cleaning))?$/i,
+  );
+  if (!match) return null;
+  return {
+    restaurantId: match[1].toUpperCase(),
+    dashboard: match[2] ? (match[2].toLowerCase() as SaasDashboardSlug) : null,
+  };
+}
+
+export function buildSaasPath(
+  restaurantId: string,
+  dashboard?: SaasDashboardSlug | null,
+): string {
+  const cleanId = restaurantId.trim().toUpperCase();
+  return dashboard ? `/restaurant/${cleanId}/${dashboard}` : `/restaurant/${cleanId}`;
+}
+
