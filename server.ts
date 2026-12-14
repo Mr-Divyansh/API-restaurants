@@ -72,8 +72,8 @@ import type {
   TableStatus,
 } from './src/types/saas.ts';
 
-const PORT = 3000;
-const HOST = '0.0.0.0';
+const PORT = Number(process.env['PORT'] || 3000);
+const HOST = process.env['HOST'] || '0.0.0.0';
 
 async function startServer() {
   const app = express();
