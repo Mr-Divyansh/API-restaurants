@@ -259,7 +259,7 @@ export function WorkspacePortal({
                   realtimeConnected ? 'bg-emerald-500' : 'bg-amber-500'
                 }`}
               />
-              {realtimeConnected ? 'Live' : 'Syncing'}
+              {realtimeConnected ? 'Auto-sync' : 'Offline'}
             </span>
 
             <button
