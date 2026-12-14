@@ -6,22 +6,18 @@ import {
   CheckCircle2,
   Eye,
   EyeOff,
-  KeyRound,
   Loader2,
   Lock,
   Moon,
-  PlusCircle,
   ShieldCheck,
   Sun,
   User,
 } from 'lucide-react';
 import { BrandLogo } from '../../components/BrandLogo';
-import { signInWithGoogle } from '../../lib/firebase';
 import { ThemeMode } from '../../utils/theme';
 import {
   fetchRestaurantMeta,
   loginWithCredentials,
-  provisionRestaurantTenant,
   requestPasswordReset,
   type RestaurantPublicMeta,
 } from '../apiClient';
@@ -59,18 +55,11 @@ export function LoginView({
   const [rememberMe, setRememberMe] = useState(false);
 
   const [submitting, setSubmitting] = useState(false);
-  const [googleSubmitting, setGoogleSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const [showForgotModal, setShowForgotModal] = useState(false);
   const [forgotIdentifier, setForgotIdentifier] = useState('');
   const [forgotStatus, setForgotStatus] = useState<string | null>(null);
-
-  const [showNewTenantModal, setShowNewTenantModal] = useState(false);
-  const [newRestName, setNewRestName] = useState('');
-  const [newRestCuisine, setNewRestCuisine] = useState('Modern Indian');
-  const [newRestCity, setNewRestCity] = useState('Bengaluru');
-  const [creatingTenant, setCreatingTenant] = useState(false);
 
   useEffect(() => {
     setTargetRestId(restaurantId);
@@ -151,22 +140,6 @@ export function LoginView({
     }
   };
 
-  const handleGoogleSignIn = async () => {
-    setErrorMessage(null);
-    setGoogleSubmitting(true);
-    try {
-      await signInWithGoogle();
-      // Trigger snapshot check via parent reload after Firebase token is active
-      window.dispatchEvent(new CustomEvent('api-rest-firebase-login'));
-    } catch (err) {
-      setErrorMessage(
-        err instanceof Error ? err.message : 'Google Sign-In failed or was cancelled.',
-      );
-    } finally {
-      setGoogleSubmitting(false);
-    }
-  };
-
   const handleForgotSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setForgotStatus(null);
@@ -180,28 +153,6 @@ export function LoginView({
       setForgotStatus(
         err instanceof Error ? err.message : 'Unable to submit reset request.',
       );
-    }
-  };
-
-  const handleCreateTenant = async (e: FormEvent) => {
-    e.preventDefault();
-    setErrorMessage(null);
-    setCreatingTenant(true);
-    try {
-      await signInWithGoogle();
-      const created = await provisionRestaurantTenant({
-        name: newRestName.trim(),
-        cuisineType: newRestCuisine.trim(),
-        city: newRestCity.trim(),
-      });
-      setShowNewTenantModal(false);
-      onSwitchRestaurant(created.publicId);
-    } catch (err) {
-      setErrorMessage(
-        err instanceof Error ? err.message : 'Unable to provision new restaurant workspace.',
-      );
-    } finally {
-      setCreatingTenant(false);
     }
   };
 
@@ -220,15 +171,6 @@ export function LoginView({
           </a>
 
           <div className="flex items-center gap-2.5">
-            <button
-              type="button"
-              onClick={() => setShowNewTenantModal(true)}
-              className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-[#DDE4DE] bg-[#FFFFFF] px-3 py-2 text-xs font-semibold text-[#0F4C45] hover:bg-[#F1F4EF] dark:border-[#2A403B] dark:bg-[#1B2D2A] dark:text-[#83CBB8] dark:hover:bg-[#233935] transition-colors cursor-pointer"
-            >
-              <PlusCircle className="h-3.5 w-3.5" aria-hidden="true" />
-              New Restaurant Tenant
-            </button>
-
             <button
               type="button"
               onClick={onToggleTheme}
@@ -294,7 +236,8 @@ export function LoginView({
               <div className="mt-3 rounded-lg border border-[#E8893A]/35 bg-[#E8893A]/10 px-3 py-2 text-xs text-[#7D3B09] dark:border-[#FFB45E]/30 dark:bg-[#FFB45E]/10 dark:text-[#FFD29E]">
                 <span className="font-semibold">Development Testing Mode:</span> Workspace{' '}
                 <code className="font-mono font-bold">K7X9P2A</code> is active with 8 tables.
-                Use your local testing credentials or Google Sign-In.
+                Use username <code className="font-mono font-bold">admin123</code> and password{' '}
+                <code className="font-mono font-bold">admin123</code>.
               </div>
             )}
           </div>
@@ -453,30 +396,6 @@ export function LoginView({
               )}
             </button>
 
-            <div className="relative py-2">
-              <div className="absolute inset-0 flex items-center">
-                <div className="w-full border-t border-[#DDE4DE] dark:border-[#2A403B]" />
-              </div>
-              <div className="relative flex justify-center text-xs uppercase">
-                <span className="bg-[#FFFFFF] dark:bg-[#142220] px-2.5 text-[#66736E] dark:text-[#AFBDB6]">
-                  Or continue with
-                </span>
-              </div>
-            </div>
-
-            <button
-              type="button"
-              disabled={googleSubmitting || !meta}
-              onClick={handleGoogleSignIn}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-lg border border-[#DDE4DE] dark:border-[#2A403B] bg-[#FAF7F0] hover:bg-[#F1F4EF] dark:bg-[#1B2D2A] dark:hover:bg-[#233935] px-4 py-2.5 text-sm font-semibold text-[#172322] dark:text-[#F4F3EC] transition-colors cursor-pointer disabled:opacity-60"
-            >
-              {googleSubmitting ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <KeyRound className="h-4 w-4 text-[#E8893A] dark:text-[#FFB45E]" />
-              )}
-              <span>Sign in with Google (Firebase Auth)</span>
-            </button>
           </form>
 
           <p className="text-center text-xs text-[#66736E] dark:text-[#AFBDB6]">
@@ -536,75 +455,6 @@ export function LoginView({
         </div>
       )}
 
-      {/* New Restaurant Tenant Provisioning Modal */}
-      {showNewTenantModal && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="new-tenant-title"
-        >
-          <div className="w-full max-w-md rounded-2xl border border-[#DDE4DE] dark:border-[#2A403B] bg-[#FFFFFF] dark:bg-[#142220] p-6 shadow-xl">
-            <h2 id="new-tenant-title" className="font-display text-lg font-bold">
-              Launch New Restaurant Workspace
-            </h2>
-            <p className="mt-1.5 text-sm text-[#66736E] dark:text-[#AFBDB6]">
-              Provisions an isolated restaurant tenant with a random public Restaurant ID and 8
-              initial tables. Requires Google Sign-In.
-            </p>
-            <form onSubmit={handleCreateTenant} className="mt-4 space-y-3">
-              <div>
-                <label className="block text-xs font-semibold mb-1">Restaurant Name</label>
-                <input
-                  type="text"
-                  required
-                  value={newRestName}
-                  onChange={(e) => setNewRestName(e.target.value)}
-                  placeholder="e.g. Dakshin Courtyard"
-                  className="w-full rounded-lg border border-[#DDE4DE] dark:border-[#2A403B] bg-[#FAF7F0] dark:bg-[#0D1716] px-3 py-2 text-sm"
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-semibold mb-1">Cuisine</label>
-                  <input
-                    type="text"
-                    value={newRestCuisine}
-                    onChange={(e) => setNewRestCuisine(e.target.value)}
-                    className="w-full rounded-lg border border-[#DDE4DE] dark:border-[#2A403B] bg-[#FAF7F0] dark:bg-[#0D1716] px-3 py-2 text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold mb-1">City</label>
-                  <input
-                    type="text"
-                    value={newRestCity}
-                    onChange={(e) => setNewRestCity(e.target.value)}
-                    className="w-full rounded-lg border border-[#DDE4DE] dark:border-[#2A403B] bg-[#FAF7F0] dark:bg-[#0D1716] px-3 py-2 text-sm"
-                  />
-                </div>
-              </div>
-              <div className="flex justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setShowNewTenantModal(false)}
-                  className="rounded-lg border border-[#DDE4DE] dark:border-[#2A403B] px-4 py-2 text-xs font-semibold cursor-pointer"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={creatingTenant}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#E8893A] hover:bg-[#d87b2d] text-[#172322] dark:bg-[#FFB45E] dark:text-[#0D1716] px-4 py-2 text-xs font-semibold cursor-pointer"
-                >
-                  {creatingTenant && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-                  Create &amp; Open Workspace
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

@@ -955,7 +955,7 @@ export function AdminDashboard({
                           </span>
                         </div>
                         <div className="mt-0.5 text-xs text-[#66736E] dark:text-[#AFBDB6]">
-                          Username: {member.username || 'Google Auth'} · {member.email} · Shift:{' '}
+                          Username: {member.username || 'Password Auth'} · {member.email} · Shift:{' '}
                           {member.shift}
                         </div>
                       </div>

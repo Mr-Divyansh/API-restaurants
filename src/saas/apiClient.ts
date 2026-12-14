@@ -1,4 +1,3 @@
-import { getOptionalFirebaseIdToken } from '../lib/firebase';
 import type {
   AuthSessionUser,
   DashboardSnapshot,
@@ -44,18 +43,6 @@ async function requestJson<T>(
 
   if (typeof init.body === 'string' && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json');
-  }
-
-  // Attach Firebase ID token if a Google session is active and no explicit auth header was provided
-  if (!headers.has('Authorization')) {
-    try {
-      const idToken = await getOptionalFirebaseIdToken();
-      if (idToken) {
-        headers.set('Authorization', `Bearer ${idToken}`);
-      }
-    } catch {
-      // Fall back to HTTP-only session cookie
-    }
   }
 
   const res = await fetch(url, {

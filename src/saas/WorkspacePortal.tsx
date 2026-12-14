@@ -10,7 +10,6 @@ import {
   VolumeX,
 } from 'lucide-react';
 import { BrandLogo } from '../components/BrandLogo';
-import { logOutFirebase } from '../lib/firebase';
 import {
   buildSaasPath,
   type SaasDashboardSlug,
@@ -90,14 +89,6 @@ export function WorkspacePortal({
     loadSnapshot(false);
   }, [loadSnapshot]);
 
-  useEffect(() => {
-    const handleFirebaseLogin = () => {
-      loadSnapshot(false);
-    };
-    window.addEventListener('api-rest-firebase-login', handleFirebaseLogin);
-    return () => window.removeEventListener('api-rest-firebase-login', handleFirebaseLogin);
-  }, [loadSnapshot]);
-
   // Redirect /restaurant/:id to the user's authorized role dashboard once authenticated
   useEffect(() => {
     if (snapshot && !dashboardSlug) {
@@ -123,11 +114,6 @@ export function WorkspacePortal({
       await logoutSession();
     } catch {
       // Ignore logout network error
-    }
-    try {
-      await logOutFirebase();
-    } catch {
-      // Ignore if not Firebase user
     }
     setSnapshot(null);
     setSessionExpiredMessage(null);
