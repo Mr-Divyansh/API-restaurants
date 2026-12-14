@@ -12,7 +12,16 @@
     "api/restaurants.ts": {
       "maxDuration": 30
     },
-    "api/[path]/[...rest].ts": {
+    "api/[path]/[rest].ts": {
+      "maxDuration": 30
+    },
+    "api/[path]/[rest]/[rest2].ts": {
+      "maxDuration": 30
+    },
+    "api/[path]/[rest]/[rest2]/[rest3].ts": {
+      "maxDuration": 30
+    },
+    "api/[path]/[rest]/[rest2]/[rest3]/[rest4].ts": {
       "maxDuration": 30
     }
   }
