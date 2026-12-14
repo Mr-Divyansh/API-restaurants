@@ -9,11 +9,22 @@ declare global {
 
 export const createPool = () => {
   if (!global._postgresPool) {
+    const databaseUrl = process.env['DATABASE_URL'];
+    const useSsl = Boolean(databaseUrl) || process.env['SQL_SSL'] === 'true';
+
     global._postgresPool = new Pool({
-      host: process.env['SQL_HOST'],
-      user: process.env['SQL_USER'],
-      password: process.env['SQL_PASSWORD'],
-      database: process.env['SQL_DB_NAME'],
+      // DATABASE_URL is the preferred Supabase connection method.
+      // Keep the individual SQL_* variables as a backwards-compatible fallback.
+      ...(databaseUrl
+        ? { connectionString: databaseUrl }
+        : {
+            host: process.env['SQL_HOST'],
+            port: Number(process.env['SQL_PORT'] || 5432),
+            user: process.env['SQL_USER'],
+            password: process.env['SQL_PASSWORD'],
+            database: process.env['SQL_DB_NAME'],
+          }),
+      ...(useSsl ? { ssl: { rejectUnauthorized: false } } : {}),
       max: 10,
       connectionTimeoutMillis: 15000,
     });
