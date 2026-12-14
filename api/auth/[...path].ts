@@ -1,6 +1,6 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { Request, Response } from 'express';
-import { app, serverReady } from '../../../server.ts';
+import { app, serverReady } from '../../server.ts';
 
 // Explicit namespace catch-all for Vercel's filesystem router.
 export default async function handler(
