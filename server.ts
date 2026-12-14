@@ -1116,7 +1116,7 @@ async function startServer() {
   const server = http.createServer(app);
   if (process.env['VERCEL'] !== '1') wsHub.attach(server);
 
-  const isProd = process.env['NODE_ENV'] === 'production';
+  const isProd = process.env['VERCEL'] === '1' || process.env['NODE_ENV'] === 'production';
   if (!isProd) {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
