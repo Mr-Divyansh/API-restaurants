@@ -57,7 +57,6 @@ export function useRestaurantRealtime(params: {
       setConnected(true);
     };
 
-    sync();
     const timer = window.setInterval(sync, 15000);
 
     return () => {

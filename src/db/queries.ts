@@ -97,98 +97,105 @@ export async function getDashboardSnapshot(
 
     const staffNameMap = new Map(staffRows.map((s) => [s.userId, s.fullName]));
 
-    const tenantData = await withTenantContext(auth.restaurantId, async (tx) => {
-      const tableRows = await tx
-        .select()
-        .from(tables)
-        .where(eq(tables.restaurantId, auth.restaurantId))
-        .orderBy(tables.tableOrder);
-
-      const categoryRows = await tx
-        .select()
-        .from(menuCategories)
-        .where(eq(menuCategories.restaurantId, auth.restaurantId))
-        .orderBy(menuCategories.sortOrder);
-
-      const itemRows = await tx
-        .select()
-        .from(menuItems)
-        .where(eq(menuItems.restaurantId, auth.restaurantId))
-        .orderBy(menuItems.id);
-
-      const orderRows = await tx
-        .select()
-        .from(orders)
-        .where(eq(orders.restaurantId, auth.restaurantId))
-        .orderBy(desc(orders.createdAt));
-
-      const orderItemRows = await tx
-        .select()
-        .from(orderItems)
-        .where(eq(orderItems.restaurantId, auth.restaurantId))
-        .orderBy(orderItems.id);
-
-      const reservationRows = await tx
-        .select()
-        .from(reservations)
-        .where(eq(reservations.restaurantId, auth.restaurantId))
-        .orderBy(desc(reservations.reservedFor));
-
-      const requestRows = await tx
-        .select()
-        .from(serviceRequests)
-        .where(eq(serviceRequests.restaurantId, auth.restaurantId))
-        .orderBy(desc(serviceRequests.createdAt));
-
-      const notifRows = await tx
-        .select()
-        .from(notifications)
-        .where(eq(notifications.restaurantId, auth.restaurantId))
-        .orderBy(desc(notifications.createdAt))
-        .limit(60);
-
-      const paymentRows =
-        auth.role === 'ADMIN' || auth.role === 'RECEPTIONIST'
-          ? await tx
+    const [
+      tableRows,
+      categoryRows,
+      itemRows,
+      orderRows,
+      orderItemRows,
+      reservationRows,
+      requestRows,
+      notifRows,
+      paymentRows,
+      logRows,
+    ] = await Promise.all([
+      withTenantContext(auth.restaurantId, (tx) =>
+        tx
+          .select()
+          .from(tables)
+          .where(eq(tables.restaurantId, auth.restaurantId))
+          .orderBy(tables.tableOrder),
+      ),
+      withTenantContext(auth.restaurantId, (tx) =>
+        tx
+          .select()
+          .from(menuCategories)
+          .where(eq(menuCategories.restaurantId, auth.restaurantId))
+          .orderBy(menuCategories.sortOrder),
+      ),
+      withTenantContext(auth.restaurantId, (tx) =>
+        tx
+          .select()
+          .from(menuItems)
+          .where(eq(menuItems.restaurantId, auth.restaurantId))
+          .orderBy(menuItems.id),
+      ),
+      withTenantContext(auth.restaurantId, (tx) =>
+        tx
+          .select()
+          .from(orders)
+          .where(eq(orders.restaurantId, auth.restaurantId))
+          .orderBy(desc(orders.createdAt)),
+      ),
+      withTenantContext(auth.restaurantId, (tx) =>
+        tx
+          .select()
+          .from(orderItems)
+          .where(eq(orderItems.restaurantId, auth.restaurantId))
+          .orderBy(orderItems.id),
+      ),
+      withTenantContext(auth.restaurantId, (tx) =>
+        tx
+          .select()
+          .from(reservations)
+          .where(eq(reservations.restaurantId, auth.restaurantId))
+          .orderBy(desc(reservations.reservedFor)),
+      ),
+      withTenantContext(auth.restaurantId, (tx) =>
+        tx
+          .select()
+          .from(serviceRequests)
+          .where(eq(serviceRequests.restaurantId, auth.restaurantId))
+          .orderBy(desc(serviceRequests.createdAt)),
+      ),
+      withTenantContext(auth.restaurantId, (tx) =>
+        tx
+          .select()
+          .from(notifications)
+          .where(eq(notifications.restaurantId, auth.restaurantId))
+          .orderBy(desc(notifications.createdAt))
+          .limit(60),
+      ),
+      auth.role === 'ADMIN' || auth.role === 'RECEPTIONIST'
+        ? withTenantContext(auth.restaurantId, (tx) =>
+            tx
               .select()
               .from(payments)
               .where(eq(payments.restaurantId, auth.restaurantId))
-              .orderBy(desc(payments.paidAt))
-          : [];
-
-      const logRows =
-        auth.role === 'ADMIN'
-          ? await tx
+              .orderBy(desc(payments.paidAt)),
+          )
+        : Promise.resolve([]),
+      auth.role === 'ADMIN'
+        ? withTenantContext(auth.restaurantId, (tx) =>
+            tx
               .select()
               .from(auditLogs)
               .where(eq(auditLogs.restaurantId, auth.restaurantId))
               .orderBy(desc(auditLogs.createdAt))
-              .limit(80)
-          : [];
-
-      return {
-        tableRows,
-        categoryRows,
-        itemRows,
-        orderRows,
-        orderItemRows,
-        reservationRows,
-        requestRows,
-        notifRows,
-        paymentRows,
-        logRows,
-      };
-    });
+              .limit(80),
+          )
+        : Promise.resolve([]),
+    ]);
 
     const tableNumberMap = new Map(
-      tenantData.tableRows.map((t) => [t.id, t.tableNumber]),
+      tableRows.map((t) => [t.id, t.tableNumber]),
     );
     const catNameMap = new Map(
-      tenantData.categoryRows.map((c) => [c.id, c.name]),
+      categoryRows.map((c) => [c.id, c.name]),
     );
 
-    const itemsByOrder = new Map<number, typeof tenantData.orderItemRows>();
-    for (const oi of tenantData.orderItemRows) {
+    const itemsByOrder = new Map<number, typeof orderItemRows>();
+    for (const oi of orderItemRows) {
       const list = itemsByOrder.get(oi.orderId) || [];
       list.push(oi);
       itemsByOrder.set(oi.orderId, list);
@@ -197,7 +204,7 @@ export async function getDashboardSnapshot(
     const mappedOrders: OrderRecord[] =
       auth.role === 'CLEANING'
         ? []
-        : tenantData.orderRows.map((o) => ({
+        : orderRows.map((o) => ({
             id: o.id,
             tableId: o.tableId,
             tableNumber: o.tableId ? tableNumberMap.get(o.tableId) || 'Takeaway' : 'Takeaway',
@@ -241,15 +248,15 @@ export async function getDashboardSnapshot(
       }
     }
 
-    const activeResByTable = new Map<number, (typeof tenantData.reservationRows)[0]>();
-    for (const r of tenantData.reservationRows) {
+    const activeResByTable = new Map<number, (typeof reservationRows)[0]>();
+    for (const r of reservationRows) {
       if (r.tableId && r.status === 'CONFIRMED' && !activeResByTable.has(r.tableId)) {
         activeResByTable.set(r.tableId, r);
       }
     }
 
     const mappedTables: TableRecord[] = sortTablesForOperations(
-      tenantData.tableRows.map((t) => {
+      tableRows.map((t) => {
         const activeOrd = activeOrderByTable.get(t.id);
         const activeRes = activeResByTable.get(t.id);
         return {
@@ -284,7 +291,7 @@ export async function getDashboardSnapshot(
       }),
     );
 
-    const mappedRequests = tenantData.requestRows
+    const mappedRequests = requestRows
       .filter((sr) => {
         if (auth.role === 'CLEANING') return sr.requestType === 'CLEANING';
         if (auth.role === 'WAITER') return sr.requestType === 'WAITER';
@@ -310,7 +317,7 @@ export async function getDashboardSnapshot(
         updatedAt: sr.updatedAt.toISOString(),
       }));
 
-    const mappedNotifs = tenantData.notifRows
+    const mappedNotifs = notifRows
       .filter((n) => {
         if (auth.role === 'ADMIN') return true;
         if (auth.role === 'CLEANING') {
@@ -331,13 +338,13 @@ export async function getDashboardSnapshot(
       }));
 
     const orderNumMap = new Map(
-      tenantData.orderRows.map((o) => [o.id, o.orderNumber]),
+      orderRows.map((o) => [o.id, o.orderNumber]),
     );
 
     // Aggregate customer activity from orders and reservations (restricted from Cleaning/Kitchen)
     const customersMap = new Map<string, CustomerSummaryRecord>();
     if (auth.role === 'ADMIN' || auth.role === 'RECEPTIONIST') {
-      for (const o of tenantData.orderRows) {
+      for (const o of orderRows) {
         if (!o.customerName && !o.customerPhone) continue;
         const key = `${o.customerPhone || o.customerName}`.toLowerCase();
         const existing = customersMap.get(key) || {
@@ -357,7 +364,7 @@ export async function getDashboardSnapshot(
         }
         customersMap.set(key, existing);
       }
-      for (const r of tenantData.reservationRows) {
+      for (const r of reservationRows) {
         const key = `${r.customerPhone || r.customerName}`.toLowerCase();
         const existing = customersMap.get(key) || {
           name: r.customerName,
@@ -394,7 +401,7 @@ export async function getDashboardSnapshot(
       menuCategories:
         auth.role === 'CLEANING'
           ? []
-          : tenantData.categoryRows.map((c) => ({
+          : categoryRows.map((c) => ({
               id: c.id,
               name: c.name,
               sortOrder: c.sortOrder,
@@ -403,7 +410,7 @@ export async function getDashboardSnapshot(
       menuItems:
         auth.role === 'CLEANING'
           ? []
-          : tenantData.itemRows.map((m) => ({
+          : itemRows.map((m) => ({
               id: m.id,
               categoryId: m.categoryId,
               categoryName: catNameMap.get(m.categoryId) || 'Menu',
@@ -416,7 +423,7 @@ export async function getDashboardSnapshot(
             })),
       reservations:
         auth.role === 'ADMIN' || auth.role === 'RECEPTIONIST'
-          ? tenantData.reservationRows.map((r) => ({
+          ? reservationRows.map((r) => ({
               id: r.id,
               tableId: r.tableId,
               tableNumber: r.tableId ? tableNumberMap.get(r.tableId) || 'Unassigned' : 'Unassigned',
@@ -448,7 +455,7 @@ export async function getDashboardSnapshot(
               createdAt: s.createdAt.toISOString(),
             }))
           : [],
-      payments: tenantData.paymentRows.map((p) => ({
+      payments: paymentRows.map((p) => ({
         id: p.id,
         orderId: p.orderId,
         orderNumber: orderNumMap.get(p.orderId) || `ORD-${p.orderId}`,
@@ -460,7 +467,7 @@ export async function getDashboardSnapshot(
         paidAt: p.paidAt.toISOString(),
       })),
       customers: Array.from(customersMap.values()),
-      auditLogs: tenantData.logRows.map((l) => ({
+      auditLogs: logRows.map((l) => ({
         id: l.id,
         actorName: l.actorName,
         actorRole: l.actorRole,

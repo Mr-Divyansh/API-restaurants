@@ -49,6 +49,18 @@ export default defineConfig(() => {
           contact: path.resolve(__dirname, 'contact.html'),
           booking: path.resolve(__dirname, 'booking.html'),
         },
+        output: {
+          manualChunks(id) {
+            if (id.includes('/node_modules/motion/')) return 'motion';
+            if (id.includes('/node_modules/lucide-react/')) return 'icons';
+            if (
+              id.includes('/node_modules/react/') ||
+              id.includes('/node_modules/react-dom/')
+            ) {
+              return 'react';
+            }
+          },
+        },
       },
     },
     server: {

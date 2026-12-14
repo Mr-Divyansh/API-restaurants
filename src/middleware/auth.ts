@@ -2,7 +2,7 @@ import type { NextFunction, Request, Response } from 'express';
 import { and, eq } from 'drizzle-orm';
 import { adminAuth } from '../lib/firebase-admin.ts';
 import { db } from '../db/index.ts';
-import { ensureDatabaseSeeded, isDevelopmentTestingMode } from '../db/seed.ts';
+import { isDevelopmentTestingMode } from '../db/seed.ts';
 import { restaurantMembers, restaurants, roles, users } from '../db/schema.ts';
 import {
   isValidPublicRestaurantId,
@@ -71,8 +71,6 @@ export async function requireRestaurantAuth(
   next: NextFunction,
 ): Promise<void> {
   try {
-    await ensureDatabaseSeeded();
-
     const rawParam = req.params['restaurantId'] || '';
     const publicId = normalizePublicRestaurantId(rawParam);
     if (!isValidPublicRestaurantId(publicId)) {

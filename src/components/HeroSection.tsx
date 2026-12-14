@@ -1,4 +1,5 @@
 import {MouseEvent, useState} from 'react';
+import {motion, useReducedMotion} from 'motion/react';
 import {
   ArrowRight,
   ChefHat,
@@ -58,6 +59,7 @@ const SAMPLE_ORDERS: Record<
 };
 
 export function HeroSection({onNavigate}: HeroSectionProps) {
+  const reduceMotion = useReducedMotion();
   const [selectedTable, setSelectedTable] = useState<SampleTableKey>('T-04');
   const [sentTables, setSentTables] = useState<Partial<Record<SampleTableKey, boolean>>>({});
   const activeOrder = SAMPLE_ORDERS[selectedTable];
@@ -71,7 +73,12 @@ export function HeroSection({onNavigate}: HeroSectionProps) {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
           {/* Left Column: Copy & Primary Actions */}
-          <div className="lg:col-span-5 xl:col-span-5">
+          <motion.div
+            className="lg:col-span-5 xl:col-span-5"
+            initial={reduceMotion ? false : {opacity: 0, y: 24}}
+            animate={reduceMotion ? undefined : {opacity: 1, y: 0}}
+            transition={{duration: 0.72, ease: [0.22, 1, 0.36, 1]}}
+          >
             <p className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.14em] uppercase text-[#0F4C45] dark:text-[#83CBB8]">
               <span className="h-[1.5px] w-6 bg-[#E8893A] dark:bg-[#FFB45E]" aria-hidden="true" />
               Restaurant Management, Reimagined
@@ -110,11 +117,38 @@ export function HeroSection({onNavigate}: HeroSectionProps) {
             <p className="mt-5 text-xs sm:text-sm font-medium text-[#66736E] dark:text-[#AFBDB6]">
               Designed for modern restaurants, cafés and food businesses.
             </p>
-          </div>
+          </motion.div>
 
           {/* Right Column: Interactive Illustrative Dashboard + Mobile QR Preview */}
-          <div className="lg:col-span-7 xl:col-span-7">
+          <motion.div
+            className="lg:col-span-7 xl:col-span-7"
+            initial={reduceMotion ? false : {opacity: 0, y: 34}}
+            animate={reduceMotion ? undefined : {opacity: 1, y: 0}}
+            transition={{
+              duration: 0.82,
+              delay: reduceMotion ? 0 : 0.12,
+              ease: [0.22, 1, 0.36, 1],
+            }}
+          >
             <div className="space-y-4">
+              <div className="relative overflow-hidden rounded-2xl border border-[#DDE4DE] dark:border-[#2A403B] bg-[#0F4C45] shadow-[0_24px_48px_-16px_rgba(15,76,69,0.18)]">
+                <img
+                  src="/src/images/biz_independent_restaurant_1797227886893.jpg"
+                  alt="Modern restaurant dining room with connected table service"
+                  className="h-44 sm:h-52 w-full object-cover"
+                  fetchPriority="high"
+                />
+                <div className="absolute inset-0 bg-gradient-to-r from-[#0D1716]/90 via-[#0D1716]/45 to-transparent" />
+                <div className="absolute inset-y-0 left-0 flex max-w-[72%] flex-col justify-end p-5 sm:p-6">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#FFB45E]">
+                    Built for real dining rooms
+                  </p>
+                  <p className="mt-1.5 font-display text-lg sm:text-xl font-bold leading-snug text-white">
+                    One calm system from guest scan to kitchen handoff.
+                  </p>
+                </div>
+              </div>
+
               {/* Desktop / Owner Operations Frame */}
               <div className="rounded-2xl border border-[#DDE4DE] dark:border-[#2A403B] bg-[#FFFFFF] dark:bg-[#142220] shadow-[0_24px_48px_-16px_rgba(15,76,69,0.12)] dark:shadow-[0_24px_48px_-16px_rgba(0,0,0,0.45)] overflow-hidden">
                 {/* Browser Chrome Header */}
@@ -305,7 +339,7 @@ export function HeroSection({onNavigate}: HeroSectionProps) {
                 </div>
               </div>
             </div>
-          </div>
+          </motion.div>
         </div>
       </div>
     </section>

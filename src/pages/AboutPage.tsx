@@ -3,6 +3,7 @@ import {FinalCtaSection} from '../components/FinalCtaSection';
 import {PageHeader} from '../components/PageHeader';
 import {ProductVisionSection} from '../components/PricingAndVisionSection';
 import {ProblemSolutionSection} from '../components/ProblemSolutionSection';
+import {Reveal} from '../components/Reveal';
 import {WhoIsItForSection} from '../components/WhoIsItForSection';
 
 interface PageProps {
@@ -20,11 +21,18 @@ export function AboutPage({onNavigate}: PageProps) {
         secondaryCta={{label: 'Explore Our Product', href: '/product.html'}}
         onNavigate={onNavigate}
       />
-      <ProblemSolutionSection />
-      <ProductVisionSection />
-      <WhoIsItForSection />
+      <Reveal>
+        <ProblemSolutionSection />
+      </Reveal>
+      <Reveal delay={0.05}>
+        <ProductVisionSection />
+      </Reveal>
+      <Reveal delay={0.05}>
+        <WhoIsItForSection />
+      </Reveal>
 
-      <section className="py-16 sm:py-20 lg:py-24 bg-[#FFFFFF] dark:bg-[#142220]">
+      <Reveal>
+        <section className="py-16 sm:py-20 lg:py-24 bg-[#FFFFFF] dark:bg-[#142220]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-2xl text-center">
             <p className="text-sm font-semibold tracking-wide uppercase text-[#0F4C45] dark:text-[#83CBB8]">
@@ -95,9 +103,12 @@ export function AboutPage({onNavigate}: PageProps) {
             </article>
           </div>
         </div>
-      </section>
+        </section>
+      </Reveal>
 
-      <FinalCtaSection onNavigate={onNavigate} />
+      <Reveal>
+        <FinalCtaSection onNavigate={onNavigate} />
+      </Reveal>
     </>
   );
 }

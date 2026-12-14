@@ -3,6 +3,7 @@ import {FinalCtaSection} from '../components/FinalCtaSection';
 import {HowItWorksSection} from '../components/HowItWorksSection';
 import {PageHeader} from '../components/PageHeader';
 import {PlatformShowcaseSection} from '../components/PlatformShowcaseSection';
+import {Reveal} from '../components/Reveal';
 
 interface PageProps {
   onNavigate: (href: string, event?: MouseEvent<HTMLAnchorElement>) => void;
@@ -19,9 +20,15 @@ export function ProductPage({onNavigate}: PageProps) {
         secondaryCta={{label: 'View All Features', href: '/features.html'}}
         onNavigate={onNavigate}
       />
-      <PlatformShowcaseSection />
-      <HowItWorksSection />
-      <FinalCtaSection onNavigate={onNavigate} />
+      <Reveal>
+        <PlatformShowcaseSection />
+      </Reveal>
+      <Reveal delay={0.05}>
+        <HowItWorksSection />
+      </Reveal>
+      <Reveal>
+        <FinalCtaSection onNavigate={onNavigate} />
+      </Reveal>
     </>
   );
 }

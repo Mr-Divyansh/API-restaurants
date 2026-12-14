@@ -1,4 +1,5 @@
 import {MouseEvent} from 'react';
+import {motion, useReducedMotion} from 'motion/react';
 import {ArrowRight} from 'lucide-react';
 
 interface PageHeaderProps {
@@ -24,8 +25,15 @@ export function PageHeader({
   secondaryCta,
   onNavigate,
 }: PageHeaderProps) {
+  const reduceMotion = useReducedMotion();
+
   return (
-    <section className="pt-10 pb-12 sm:pt-14 sm:pb-14 bg-[#FAF7F0] dark:bg-[#0D1716] border-b border-[#DDE4DE] dark:border-[#2A403B]">
+    <motion.section
+      className="pt-10 pb-12 sm:pt-14 sm:pb-14 bg-[#FAF7F0] dark:bg-[#0D1716] border-b border-[#DDE4DE] dark:border-[#2A403B]"
+      initial={reduceMotion ? false : {opacity: 0, y: 18}}
+      animate={reduceMotion ? undefined : {opacity: 1, y: 0}}
+      transition={{duration: 0.65, ease: [0.22, 1, 0.36, 1]}}
+    >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="max-w-3xl">
           <p className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.14em] uppercase text-[#0F4C45] dark:text-[#83CBB8]">
@@ -67,6 +75,6 @@ export function PageHeader({
           )}
         </div>
       </div>
-    </section>
+    </motion.section>
   );
 }

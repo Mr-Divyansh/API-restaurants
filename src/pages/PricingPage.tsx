@@ -3,6 +3,7 @@ import {FaqSection} from '../components/FaqSection';
 import {FinalCtaSection} from '../components/FinalCtaSection';
 import {PageHeader} from '../components/PageHeader';
 import {PricingSection} from '../components/PricingAndVisionSection';
+import {Reveal} from '../components/Reveal';
 
 interface PageProps {
   onNavigate: (href: string, event?: MouseEvent<HTMLAnchorElement>) => void;
@@ -19,9 +20,15 @@ export function PricingPage({onNavigate}: PageProps) {
         secondaryCta={{label: 'Book a Demo', href: '/booking.html'}}
         onNavigate={onNavigate}
       />
-      <PricingSection onNavigate={onNavigate} />
-      <FaqSection />
-      <FinalCtaSection onNavigate={onNavigate} />
+      <Reveal>
+        <PricingSection onNavigate={onNavigate} />
+      </Reveal>
+      <Reveal delay={0.05}>
+        <FaqSection />
+      </Reveal>
+      <Reveal>
+        <FinalCtaSection onNavigate={onNavigate} />
+      </Reveal>
     </>
   );
 }

@@ -32,7 +32,7 @@ export const BUSINESS_SEGMENTS: BusinessSegmentItem[] = [
     description:
       'Coordinate dine-in table orders, kitchen ticket preparation, and counter billing from one calm workspace.',
     workflowNote: 'Table QR ordering + Staff POS + KOT',
-    imageUrl: '/src/assets/images/biz_independent_restaurant_1797227886893.jpg',
+    imageUrl: '/src/images/biz_independent_restaurant_1797227886893.jpg',
     imageAlt: 'Contemporary independent Indian restaurant dining room with teakwood tables and deep teal seating',
   },
   {
@@ -41,7 +41,7 @@ export const BUSINESS_SEGMENTS: BusinessSegmentItem[] = [
     description:
       'Present seasonal brews, bakery items, and drink customizations cleanly at tables or pickup counters.',
     workflowNote: 'Fast menu updates + Modifier notes',
-    imageUrl: '/src/assets/images/biz_cafe_bakery_1797227887400.jpg',
+    imageUrl: '/src/images/biz_cafe_bakery_1797227887400.jpg',
     imageAlt: 'Sunlit artisanal cafe and bakery counter with espresso machine and fresh baked goods',
   },
   {
@@ -50,7 +50,7 @@ export const BUSINESS_SEGMENTS: BusinessSegmentItem[] = [
     description:
       'Keep high-turnover counter orders, kitchen queues, and pickup readiness clearly organized during peak hours.',
     workflowNote: 'Counter POS + Kitchen stage queue',
-    imageUrl: '/src/assets/images/biz_qsr_outlet_1797227886276.jpg',
+    imageUrl: '/src/images/biz_qsr_outlet_1797227886276.jpg',
     imageAlt: 'Modern quick service restaurant counter with digital order pickup displays and stainless steel kitchen',
   },
   {
@@ -59,7 +59,7 @@ export const BUSINESS_SEGMENTS: BusinessSegmentItem[] = [
     description:
       'Organize all-day dining rooms, table service requests, and multi-shift kitchen workflows with clear visibility.',
     workflowNote: 'Service requests + Table status tracking',
-    imageUrl: '/src/assets/images/biz_hotel_dining_1797227887060.jpg',
+    imageUrl: '/src/images/biz_hotel_dining_1797227887060.jpg',
     imageAlt: 'Upscale boutique hotel restaurant dining lounge with warm marble and wooden dining tables',
   },
   {
@@ -68,7 +68,7 @@ export const BUSINESS_SEGMENTS: BusinessSegmentItem[] = [
     description:
       'Manage incoming order queues, preparation stages, and ingredient stock movement from a focused kitchen view.',
     workflowNote: 'Kitchen Dashboard + Inventory tracking',
-    imageUrl: '/src/assets/images/biz_cloud_kitchen_1797227887237.jpg',
+    imageUrl: '/src/images/biz_cloud_kitchen_1797227887237.jpg',
     imageAlt: 'Clean commercial cloud kitchen interior with organized stainless steel pass counter and packaged orders',
   },
   {
@@ -77,7 +77,7 @@ export const BUSINESS_SEGMENTS: BusinessSegmentItem[] = [
     description:
       'Structure menus, counter workflows, and outlet-level operational reporting as your food business expands.',
     workflowNote: 'Multi-workflow setup + Sales overview',
-    imageUrl: '/src/assets/images/biz_food_court_1797227888492.jpg',
+    imageUrl: '/src/images/biz_food_court_1797227888492.jpg',
     imageAlt: 'Contemporary indoor food hall and multi-outlet dining atrium with timber ceiling',
   },
 ];

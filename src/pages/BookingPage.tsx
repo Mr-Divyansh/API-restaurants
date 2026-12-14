@@ -1,5 +1,6 @@
 import {CheckCircle2, Clock, ShieldCheck} from 'lucide-react';
 import {EnquiryForm} from '../components/EnquiryForm';
+import {Reveal} from '../components/Reveal';
 
 const DEMO_HIGHLIGHTS = [
   {
@@ -24,7 +25,8 @@ const DEMO_HIGHLIGHTS = [
 
 export function BookingPage() {
   return (
-    <section className="py-12 sm:py-16 lg:py-20 bg-[#FAF7F0] dark:bg-[#0D1716]">
+    <Reveal>
+      <section className="py-12 sm:py-16 lg:py-20 bg-[#FAF7F0] dark:bg-[#0D1716]">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
           {/* Left: Demo Overview */}
@@ -80,6 +82,7 @@ export function BookingPage() {
           </div>
         </div>
       </div>
-    </section>
+      </section>
+    </Reveal>
   );
 }

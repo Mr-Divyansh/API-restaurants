@@ -3,6 +3,7 @@ import {CapabilitiesStrip} from '../components/CapabilitiesStrip';
 import {FeatureGridSection} from '../components/FeatureGridSection';
 import {FinalCtaSection} from '../components/FinalCtaSection';
 import {PageHeader} from '../components/PageHeader';
+import {Reveal} from '../components/Reveal';
 
 interface PageProps {
   onNavigate: (href: string, event?: MouseEvent<HTMLAnchorElement>) => void;
@@ -19,9 +20,15 @@ export function FeaturesPage({onNavigate}: PageProps) {
         secondaryCta={{label: 'See Product Workspaces', href: '/product.html'}}
         onNavigate={onNavigate}
       />
-      <FeatureGridSection />
-      <CapabilitiesStrip />
-      <FinalCtaSection onNavigate={onNavigate} />
+      <Reveal>
+        <FeatureGridSection />
+      </Reveal>
+      <Reveal delay={0.05}>
+        <CapabilitiesStrip />
+      </Reveal>
+      <Reveal>
+        <FinalCtaSection onNavigate={onNavigate} />
+      </Reveal>
     </>
   );
 }
