@@ -79,7 +79,7 @@ export function loginWithCredentials(params: {
   password: string;
   rememberMe: boolean;
 }) {
-  return requestJson<{ user: AuthSessionUser; snapshot: DashboardSnapshot }>(
+  return requestJson<{ user: AuthSessionUser }>(
     '/api/auth/login',
     {
       method: 'POST',

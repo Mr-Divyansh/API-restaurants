@@ -35,6 +35,50 @@ import { KitchenDashboard } from './dashboards/KitchenDashboard';
 import { WaiterDashboard } from './dashboards/WaiterDashboard';
 import { CleaningDashboard } from './dashboards/CleaningDashboard';
 
+const SNAPSHOT_CACHE_PREFIX = 'api-rest-snapshot';
+const SNAPSHOT_CACHE_TTL_MS = 5 * 60 * 1000;
+
+function readCachedSnapshot(restaurantId: string): DashboardSnapshot | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const cached = JSON.parse(
+      window.sessionStorage.getItem(`${SNAPSHOT_CACHE_PREFIX}:${restaurantId}`) || 'null',
+    ) as { snapshot?: DashboardSnapshot; savedAt?: number } | null;
+    if (
+      !cached?.snapshot ||
+      !cached.savedAt ||
+      Date.now() - cached.savedAt > SNAPSHOT_CACHE_TTL_MS ||
+      cached.snapshot.restaurant.publicId !== restaurantId
+    ) {
+      return null;
+    }
+    return cached.snapshot;
+  } catch {
+    return null;
+  }
+}
+
+function writeCachedSnapshot(restaurantId: string, snapshot: DashboardSnapshot): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.sessionStorage.setItem(
+      `${SNAPSHOT_CACHE_PREFIX}:${restaurantId}`,
+      JSON.stringify({ snapshot, savedAt: Date.now() }),
+    );
+  } catch {
+    // Session storage can be unavailable in privacy-restricted browsers.
+  }
+}
+
+function clearCachedSnapshot(restaurantId: string): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.sessionStorage.removeItem(`${SNAPSHOT_CACHE_PREFIX}:${restaurantId}`);
+  } catch {
+    // Ignore unavailable session storage.
+  }
+}
+
 export function WorkspacePortal({
   restaurantId,
   dashboardSlug,
@@ -48,8 +92,12 @@ export function WorkspacePortal({
   onToggleTheme: () => void;
   onNavigate: (href: string, event?: MouseEvent<HTMLAnchorElement>) => void;
 }) {
-  const [snapshot, setSnapshot] = useState<DashboardSnapshot | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [snapshot, setSnapshot] = useState<DashboardSnapshot | null>(() =>
+    readCachedSnapshot(restaurantId),
+  );
+  const [loading, setLoading] = useState(
+    () => readCachedSnapshot(restaurantId) === null,
+  );
   const [sessionExpiredMessage, setSessionExpiredMessage] = useState<string | null>(null);
   const [accessError, setAccessError] = useState<string | null>(null);
   const [localSoundMuted, setLocalSoundMuted] = useState(false);
@@ -64,13 +112,16 @@ export function WorkspacePortal({
       try {
         const data = await fetchDashboardSnapshot(restaurantId, !silent);
         if (requestId !== loadRequestRef.current) return;
+        writeCachedSnapshot(restaurantId, data);
         setSnapshot(data);
         setSessionExpiredMessage(null);
       } catch (err) {
         if (requestId !== loadRequestRef.current) return;
         if (err instanceof ApiError && err.status === 401) {
+          clearCachedSnapshot(restaurantId);
           setSnapshot(null);
         } else if (err instanceof ApiError && err.status === 403) {
+          clearCachedSnapshot(restaurantId);
           setSnapshot(null);
           setAccessError(err.message);
         }
@@ -90,8 +141,11 @@ export function WorkspacePortal({
   }, []);
 
   useEffect(() => {
-    loadSnapshot(false);
-  }, [loadSnapshot]);
+    const cached = readCachedSnapshot(restaurantId);
+    setSnapshot(cached);
+    setLoading(!cached);
+    loadSnapshot(Boolean(cached));
+  }, [loadSnapshot, restaurantId]);
 
   // Redirect /restaurant/:id to the user's authorized role dashboard once authenticated
   useEffect(() => {
@@ -120,6 +174,7 @@ export function WorkspacePortal({
       // Ignore logout network error
     }
     setSnapshot(null);
+    clearCachedSnapshot(restaurantId);
     setSessionExpiredMessage(null);
     onNavigate(buildSaasPath(restaurantId, null));
   };
@@ -142,19 +197,16 @@ export function WorkspacePortal({
         theme={theme}
         onToggleTheme={onToggleTheme}
         sessionExpiredMessage={accessError || sessionExpiredMessage}
-        onLoginSuccess={(user, loginSnapshot) => {
+        onLoginSuccess={(user) => {
           loadRequestRef.current += 1;
           setSessionExpiredMessage(null);
           setAccessError(null);
-          if (loginSnapshot) {
-            setSnapshot(loginSnapshot);
-          }
           const targetSlug =
             dashboardSlug && canAccessDashboard(user.role, dashboardSlug)
               ? dashboardSlug
               : roleToDashboardSlug(user.role);
           onNavigate(buildSaasPath(user.restaurantPublicId, targetSlug));
-          if (!loginSnapshot) loadSnapshot(false);
+          loadSnapshot(false);
         }}
         onSwitchRestaurant={(newRestId) => {
           onNavigate(buildSaasPath(newRestId, null));

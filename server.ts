@@ -338,23 +338,19 @@ async function startServer() {
         });
       });
 
-      const authContext = {
-        userId: user.id,
-        restaurantId: restaurant.id,
-        restaurantPublicId: restaurant.publicId,
-        restaurantName: restaurant.name,
-        role: member.roleCode as RoleCode,
-        staffCode: member.staffCode,
-        username: user.username,
-        email: user.email,
-        fullName: user.fullName,
-        authMethod: 'session' as const,
-      };
-      const snapshot = await getDashboardSnapshot(authContext);
-
       res.json({
-        user: toSessionUserDto(authContext),
-        snapshot,
+        user: toSessionUserDto({
+          userId: user.id,
+          restaurantId: restaurant.id,
+          restaurantPublicId: restaurant.publicId,
+          restaurantName: restaurant.name,
+          role: member.roleCode as RoleCode,
+          staffCode: member.staffCode,
+          username: user.username,
+          email: user.email,
+          fullName: user.fullName,
+          authMethod: 'session',
+        }),
       });
     } catch (err) {
       console.error('Login error:', err);
