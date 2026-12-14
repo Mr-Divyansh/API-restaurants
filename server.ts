@@ -48,7 +48,6 @@ import {
   toSessionUserDto,
   verifyCsrfForCookies,
 } from './src/middleware/auth.ts';
-import { adminAuth } from './src/lib/firebase-admin.ts';
 import { wsHub } from './src/realtime/wsHub.ts';
 import {
   checkLoginRateLimit,
@@ -141,6 +140,7 @@ async function startServer() {
       }
 
       const idToken = authHeader.slice('Bearer '.length).trim();
+      const { adminAuth } = await import('./src/lib/firebase-admin.ts');
       const decoded = await adminAuth.verifyIdToken(idToken);
       const email = decoded.email || `${decoded.uid}@firebase.local`;
       const fullName = decoded.name || email.split('@')[0] || 'Owner';
